@@ -88,14 +88,20 @@ export async function generate(env, messages, opts) {
   const temperature = (opts && opts.temperature != null) ? opts.temperature : 0.35;
   const glmOnly = !!(opts && opts.glmOnly);     // 只试 GLM，供智能体做质量门禁
   const skipGlm = !!(opts && opts.skipGlm);     // 跳过 GLM，走网站既有兜底链
+  const modelOverride = (opts && opts.modelOverride) || null; // 指定模型优先（超级个体大脑下拉框用）
   const tried = [];
   const down = await cooldowns(env);
   const pref = await getPreferred(env);
 
-  // 有 key 且未显式跳过时排 GLM；上次成功的模型置顶，其它保持优先级
-  const glmList = (env.GLM_API_KEY && !skipGlm)
-    ? [...FREE_MODELS].sort((a, b) => (a === pref ? -1 : b === pref ? 1 : 0))
-    : [];
+  // 有 key 且未显式跳过时排 GLM；指定模型 > 上次成功 > 默认优先级
+  // 注意：modelOverride 必须本身是 GLM 模型，非法值忽略，避免把请求打歪。
+  const validOverride = modelOverride && /^glm-/i.test(modelOverride) ? modelOverride : null;
+  let glmList = (env.GLM_API_KEY && !skipGlm) ? [...FREE_MODELS] : [];
+  if (validOverride && glmList.length) {
+    glmList = [validOverride, ...glmList.filter((m) => m !== validOverride)];
+  } else if (pref) {
+    glmList.sort((a, b) => (a === pref ? -1 : b === pref ? 1 : 0));
+  }
 
   for (const model of glmList) {
     if (down.has(model)) { tried.push(model + ":cooldown"); continue; }
