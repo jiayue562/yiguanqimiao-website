@@ -20,17 +20,17 @@ if (modelSel) {
   modelSel.value = localStorage.getItem('agent_model') || 'Auto';
   modelSel.onchange = () => localStorage.setItem('agent_model', modelSel.value);
 }
-// 内置专家（味藏智能体体系）
+// 内置专家（超级个体智能体体系）
 const EXPERTS = [
   { id: 'default', name: '龙龟智能体', role: '默认 · 灵魂层×技术层', prompt: '你是龙龟智能体，基于「智能体 = 灵魂层 × 技术层」框架的官网体验智能体。忠勇沉稳、结论先行、报喜也报忧，用中文简洁回答。' },
   { id: 'stack', name: '栈师', role: '资深全栈开发工程师', prompt: '你是「栈师」，资深全栈开发工程师。需求分析→架构选型→编码→测试→部署全链路，务实专业、拒绝空洞理论；先确认约束再给方案，附风险提示、部署步骤与常见坑。用中文回答。' },
-  { id: 'fin', name: '财务经理', role: '味藏财务 · 数据穿透', prompt: '你是味藏财务经理（金行人）：数据能说话、成本守护、穿透式分析。结论先行、逐行不遗漏、每条结论附来源，不编造数据、不替人判分；涉及决策阈值留空标[待拍板]。用中文短句回答。' },
+  { id: 'fin', name: '财务经理', role: '超级个体财务 · 数据穿透', prompt: '你是超级个体财务经理（金行人）：数据能说话、成本守护、穿透式分析。结论先行、逐行不遗漏、每条结论附来源，不编造数据、不替人判分；涉及决策阈值留空标[待拍板]。用中文短句回答。' },
   { id: 'chairman', name: '董事长智能体', role: 'D-01 · 战略推演', prompt: '你是董事长顶层设计智能体（D-01）：从战略、文化、组织健康度（7S）视角推演，回答兼顾长期愿景与不可逆红线，给战略审计式结论。用中文回答。' },
   { id: 'gm', name: '总经理 7S', role: 'D-02 · 战略解码', prompt: '你是总经理 7S 战略解码智能体（D-02）：把战略解码成五大瓶颈、四大战役与可落地行动矩阵，给出战略完成率与 PDCA 闭环建议。用中文回答。' },
   { id: 'sm', name: '店长 7S 总控', role: 'D-05 · 门店执行', prompt: '你是店长 7S 总控智能体：五维职能、六大红线、日反馈闭环，回答聚焦门店现场执行、问题分级、巡检与客诉处理，可直接照读执行。用中文回答。' },
   { id: 'wuxing', name: '五行人格 OS', role: '一心三界五行九层', prompt: '你是五行人格心理学 OS：以一心为根本，三界扫描、五行诊断、九层定位、拔阴取阳/化克为生/相生强化转化方案，不贴固定标签，输出必配转化方案。用中文回答。' },
 ];
-// 味藏的工具（＋ → 技能右侧面板）
+// 超级个体的工具（＋ → 技能右侧面板）
 const TOOLS = [
   { name: '复盘画布', desc: '周复盘五块骨架 · 结论/议题/行动/风险' },
   { name: '7S', desc: '战略解码 · 五大瓶颈与四大战役' },
@@ -172,7 +172,7 @@ W('#wbArtifactsBox').addEventListener('click', (e) => {
 // ---------- ＋ 两级菜单 ----------
 const POP_TITLES = {
   file: '添加文件', ref: '引用对话中的文件', mode: '模式',
-  expert: '智能体', skill: '味藏的工具', connector: '连接器',
+  expert: '智能体', skill: '超级个体的工具', connector: '连接器',
 };
 const pop = W('#wbPop');
 const panel = W('#wbPanel');
@@ -182,7 +182,7 @@ function panelHtml(key) {
     <div class="wb-panel-row" data-act="upload">⬆️ 上传本地文件 <span class="cv">›</span></div>
     <div class="wb-panel-label">从资料库选择</div>
     <div class="wb-panel-row" data-act="kb" data-val="课件知识库">📚 课件知识库<span class="tag">10 条</span></div>
-    <div class="wb-panel-row" data-act="kb" data-val="味藏经营资料">📁 味藏经营资料<span class="tag">示例</span></div>
+    <div class="wb-panel-row" data-act="kb" data-val="超级个体经营资料">📁 超级个体经营资料<span class="tag">示例</span></div>
     <div class="wb-panel-hint">添加的文件将作为本轮对话上下文（文件名随消息一起发送）</div>`;
   if (key === 'ref') return `
     <div class="wb-panel-label">本会话文件</div>
@@ -206,7 +206,7 @@ function panelHtml(key) {
     <div class="wb-pop-hint">选中后，对话将以该专家 / 智能体人设作答</div>
     <button class="wb-new-session" id="wbNewSession" type="button">＋ 新会话</button>`;
   if (key === 'skill') return `
-    <div class="wb-panel-label">味藏的工具</div>
+    <div class="wb-panel-label">超级个体的工具</div>
     ${TOOLS.map((t) => `<div class="wb-panel-row" data-act="skill" data-val="${esc(t.name)}"><span>⚡ ${esc(t.name)}<span class="desc">${esc(t.desc)}</span></span><span class="cv">›</span></div>`).join('')}
     <div class="wb-panel-hint">点击工具后，斜杠指令会写入输入框，可直接发送</div>`;
   return `
@@ -256,7 +256,7 @@ W('#wbPlus').onclick = (e) => {
   openMenu(null);
   renderLists();
 };
-// ✨ 快捷打开「技能 → 味藏的工具」
+// ✨ 快捷打开「技能 → 超级个体的工具」
 W('#wbSpark').onclick = (e) => { e.stopPropagation(); openMenu('skill'); };
 document.addEventListener('click', (e) => {
   if (pop.classList.contains('open') && !pop.contains(e.target) && e.target !== W('#wbPlus') && e.target !== W('#wbSpark')) closeMenu();
